@@ -169,7 +169,7 @@ canvas#prev{width:100%;border-radius:12px;border:1px solid var(--borda);display:
 const CHAVE='corretor_cartoes_v1';
 const LET='ABCDE';
 let DB=carregar();
-function carregar(){try{const s=localStorage.getItem(CHAVE);if(s){const d=JSON.parse(s);if(d&&Array.isArray(d.provas))return d}}catch(e){}return{provas:[],ativa:null}}
+function carregar(){try{const s=localStorage.getItem(CHAVE);if(s){const d=JSON.parse(s);if(d&&Array.isArray(d.provas)){d.provas.forEach(p=>(p.disc||[]).forEach(x=>x.valor=15));return d}}}catch(e){}return{provas:[],ativa:null}}
 function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(DB))}catch(e){toast('Atenção: não consegui guardar os dados neste aparelho.')}}
 function prova(){return DB.provas.find(p=>p.id===DB.ativa)||null}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -205,7 +205,7 @@ function corrigir(p,resp){
     let ac=0,n=0;
     for(let q=d.de;q<=d.ate;q++){const i=q-1;if(i<0||i>=p.nQ)continue;n++;const g=p.gab[i];
       if(g===-3||(g>=0&&resp[i]===g))ac++;}
-    tot+=ac;out.push({nome:d.nome,ac,n,nota:n?d.valor*ac/n:0,valor:d.valor});
+    tot+=ac;out.push({nome:d.nome,ac,n,nota:n?15*ac/n:0,valor:15});
   }
   return{disc:out,ac:tot};
 }
@@ -740,7 +740,7 @@ function linkProva(p){return location.origin+location.pathname+'#receber='+codig
 function lerCodigo(txt){
   try{txt=String(txt||'').trim();const m=txt.match(/receber=([A-Za-z0-9_-]+)/);const c=m?m[1]:(txt.match(/^[A-Za-z0-9_-]{20,}$/)||[])[0];if(!c)return null;
     const o=JSON.parse(deB64u(c));if(o.v!==1||!o.id||!(o.q>=1&&o.q<=120)||!(o.a===4||o.a===5)||!Array.isArray(o.d)||typeof o.g!=='string'||o.g.length!==o.q)return null;
-    return{id:String(o.id),nome:String(o.n||'Prova'),nQ:o.q,nAlt:o.a,disc:o.d.map(x=>({nome:String(x[0]),de:+x[1],ate:+x[2],valor:+x[3]})),gab:o.g.split('').map(ch=>ch==='X'?-3:ch==='-'?-1:LET.indexOf(ch)),area:AREAS[o.ar]?o.ar:undefined,so:o.so>=0?o.so:-1}}catch(e){return null}}
+    return{id:String(o.id),nome:String(o.n||'Prova'),nQ:o.q,nAlt:o.a,disc:o.d.map(x=>({nome:String(x[0]),de:+x[1],ate:+x[2],valor:15})),gab:o.g.split('').map(ch=>ch==='X'?-3:ch==='-'?-1:LET.indexOf(ch)),area:AREAS[o.ar]?o.ar:undefined,so:o.so>=0?o.so:-1}}catch(e){return null}}
 
 TELAS.enviar=()=>{
   const p=prova();titulo(p.area?'Mandar o gabarito':'Enviar para os colegas');
@@ -800,8 +800,8 @@ function discHTML(t,aberto){
   let h=`<div class="chips" id="dQtd">${[1,2,3,4,5,6].map(k=>`<button data-k="${k}" class="${k===t.disc.length?'on':''}">${k}</button>`).join('')}</div><div style="height:14px"></div>`;
   t.disc.forEach((d,i)=>{h+=`<div class="disc"><div class="mini">NOME DA ${t.disc.length>1?(i+1)+'ª ':''}DISCIPLINA</div><input data-i="${i}" data-k="nome" value="${esc(d.nome)}" maxlength="30" placeholder="Ex.: Matemática">
     <div class="det" id="det${i}">Questões ${d.de} a ${d.ate} · vale ${fmt(d.valor)} pontos</div>
-    <div class="avanc" style="display:${aberto?'flex':'none'}"><div><div class="mini">DA QUESTÃO</div><input data-i="${i}" data-k="de" type="number" inputmode="numeric" value="${d.de}"></div><div><div class="mini">ATÉ A</div><input data-i="${i}" data-k="ate" type="number" inputmode="numeric" value="${d.ate}"></div><div><div class="mini">VALE</div><input data-i="${i}" data-k="valor" type="number" inputmode="decimal" step="0.5" value="${d.valor}"></div></div></div>`});
-  h+=`<button class="btn leve" id="dAv">${aberto?'Esconder questões e valores':'Mudar as questões ou o valor de cada disciplina'}</button><div id="dProb"></div>`;
+    <div class="avanc" style="display:${aberto?'flex':'none'}"><div><div class="mini">DA QUESTÃO</div><input data-i="${i}" data-k="de" type="number" inputmode="numeric" value="${d.de}"></div><div><div class="mini">ATÉ A</div><input data-i="${i}" data-k="ate" type="number" inputmode="numeric" value="${d.ate}"></div></div></div>`});
+  h+=`<button class="btn leve" id="dAv">${aberto?'Esconder questões':'Mudar as questões de cada disciplina'}</button><div id="dProb"></div>`;
   return h;
 }
 function discLiga(t,box,aberto,redesenha){
