@@ -183,7 +183,7 @@ function novaProva(){
   const p={id:uid(),nome:'Prova',turma:'',nQ:40,nAlt:5,disc:[],gab:[],alunos:'',res:[],criada:Date.now()};
   p.disc=dividir(40,4);p.gab=Array(40).fill(-1);return p;
 }
-function dividir(nQ,k){const out=[];let ini=1;for(let i=0;i<k;i++){const tam=Math.floor(nQ/k)+(i<nQ%k?1:0);out.push({nome:'Disciplina '+(i+1),de:ini,ate:ini+tam-1,valor:10});ini+=tam}return out}
+function dividir(nQ,k){const out=[];let ini=1;for(let i=0;i<k;i++){const tam=Math.floor(nQ/k)+(i<nQ%k?1:0);out.push({nome:'Disciplina '+(i+1),de:ini,ate:ini+tam-1,valor:15});ini+=tam}return out}
 
 /* ============ provas por área (modelo da escola) ============ */
 const AREAS={
@@ -192,7 +192,7 @@ const AREAS={
  hum:{nome:'Ciências Humanas',curto:'Humanas',disc:['Filosofia','Geografia','História','Sociologia']}
 };
 function provaArea(ar,so){const A=AREAS[ar];const p={id:uid(),nome:A.nome,turma:'',nQ:40,nAlt:5,area:ar,so:so,
-  disc:A.disc.map((n,i)=>({nome:n,de:i*10+1,ate:i*10+10,valor:10})),gab:Array(40).fill(-1),alunos:'',res:[],criada:Date.now(),impresso:true};return p}
+  disc:A.disc.map((n,i)=>({nome:n,de:i*10+1,ate:i*10+10,valor:15})),gab:Array(40).fill(-1),alunos:'',res:[],criada:Date.now(),impresso:true};return p}
 function discAtivas(p){return (p.so>=0&&p.disc[p.so])?[p.disc[p.so]]:p.disc}
 function ativas(p){const out=[];for(const d of discAtivas(p))for(let q=d.de;q<=d.ate;q++)if(q>=1&&q<=p.nQ)out.push(q-1);return p.so>=0?out:Array.from({length:p.nQ},(_,i)=>i)}
 function gabCompleto(p){return ativas(p).every(i=>p.gab[i]!==-1)}
@@ -806,7 +806,7 @@ function discHTML(t,aberto){
 }
 function discLiga(t,box,aberto,redesenha){
   box.innerHTML=discHTML(t,aberto);
-  box.querySelectorAll('#dQtd button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,nomes=t.disc.map(d=>d.nome),val=t.disc[0]?t.disc[0].valor:10;t.disc=dividir(t.nQ,k);t.disc.forEach((d,i)=>{d.valor=val;if(nomes[i]&&!/^Disciplina \d+$/.test(nomes[i]))d.nome=nomes[i]});discLiga(t,box,aberto,redesenha)});
+  box.querySelectorAll('#dQtd button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,nomes=t.disc.map(d=>d.nome),val=t.disc[0]?t.disc[0].valor:15;t.disc=dividir(t.nQ,k);t.disc.forEach((d,i)=>{d.valor=val;if(nomes[i]&&!/^Disciplina \d+$/.test(nomes[i]))d.nome=nomes[i]});discLiga(t,box,aberto,redesenha)});
   box.querySelectorAll('.disc input').forEach(inp=>inp.oninput=()=>{const d=t.disc[+inp.dataset.i],k=inp.dataset.k;d[k]=k==='nome'?inp.value:(parseFloat(String(inp.value).replace(',','.'))||0);
     box.querySelector('#det'+inp.dataset.i).textContent=`Questões ${d.de} a ${d.ate} · vale ${fmt(d.valor)} pontos`;mostraProb(t,box)});
   box.querySelector('#dAv').onclick=()=>discLiga(t,box,!aberto,redesenha);
@@ -823,7 +823,7 @@ function stepperHTML(id,v){return `<div class="stepper"><button data-d="-1" aria
 function escolhaLetras(n){return [4,5].map(k=>`<button class="escolha ${n===k?'on':''}" data-a="${k}"><b>${k===4?'A, B, C e D':'A, B, C, D e E'}</b><div class="bol">${LET.slice(0,k).split('').map(l=>`<span>${l}</span>`).join('')}</div></button>`).join('')}
 function ajustaNQ(t,v){t.nQ=v;
   // reajusta disciplinas mantendo nomes e valores
-  const nomes=t.disc.map(d=>d.nome),vals=t.disc.map(d=>d.valor);t.disc=dividir(v,Math.min(t.disc.length||1,v));t.disc.forEach((d,i)=>{d.nome=nomes[i]||d.nome;d.valor=vals[i]??10})}
+  const nomes=t.disc.map(d=>d.nome),vals=t.disc.map(d=>d.valor);t.disc=dividir(v,Math.min(t.disc.length||1,v));t.disc.forEach((d,i)=>{d.nome=nomes[i]||d.nome;d.valor=vals[i]??15})}
 
 /* ---- assistente de nova prova ---- */
 TELAS.assist=a=>{
