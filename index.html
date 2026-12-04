@@ -169,7 +169,9 @@ canvas#prev{width:100%;border-radius:12px;border:1px solid var(--borda);display:
 const CHAVE='corretor_cartoes_v1';
 const LET='ABCDE';
 let DB=carregar();
-function carregar(){try{const s=localStorage.getItem(CHAVE);if(s){const d=JSON.parse(s);if(d&&Array.isArray(d.provas)){d.provas.forEach(p=>(p.disc||[]).forEach(x=>x.valor=15));return d}}}catch(e){}return{provas:[],ativa:null}}
+function carregar(){try{const s=localStorage.getItem(CHAVE);if(s){const d=JSON.parse(s);if(d&&Array.isArray(d.provas))return fixa15(d)}}catch(e){}return{provas:[],ativa:null}}
+// a avaliação vale sempre 15 pontos por disciplina, também nas provas antigas e nas cópias restauradas
+function fixa15(d){d.provas.forEach(p=>(p.disc||[]).forEach(x=>x.valor=15));return d}
 function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(DB))}catch(e){toast('Atenção: não consegui guardar os dados neste aparelho.')}}
 function prova(){return DB.provas.find(p=>p.id===DB.ativa)||null}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -730,7 +732,7 @@ TELAS.cartoes=()=>{titulo('Cartões em branco');
   document.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{const p=provaArea(b.dataset.ar,-1);svgParaCanvas(cardSVG(p),c=>c.toBlob(bl=>bl.arrayBuffer().then(x=>baixar(pdfDeJpeg(new Uint8Array(x),c.width,c.height),'cartao-'+limpa(p.nome)+'.pdf')),'image/jpeg',0.92))});
 };
 $('#arqBackup').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.provas))throw 0;
-  if(!await pergunta('A cópia vai substituir as provas que estão neste celular. Continuar?','Sim, restaurar'))return;d.cfg=Object.assign({},DB.cfg,d.cfg||{});DB=d;salvar();toast('Cópia restaurada');atual={tela:'inicio'};render()}catch(x){aviso('Arquivo errado','Esse arquivo não é uma cópia do Corretor.')}};r.readAsText(f)};
+  if(!await pergunta('A cópia vai substituir as provas que estão neste celular. Continuar?','Sim, restaurar'))return;d.cfg=Object.assign({},DB.cfg,d.cfg||{});DB=fixa15(d);salvar();toast('Cópia restaurada');atual={tela:'inicio'};render()}catch(x){aviso('Arquivo errado','Esse arquivo não é uma cópia do Corretor.')}};r.readAsText(f)};
 
 /* ---- compartilhar a prova entre professores ---- */
 function b64u(str){const b=new TextEncoder().encode(str);let s='';b.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
